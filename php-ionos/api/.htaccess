@@ -1,0 +1,17 @@
+# GestCom API : toutes les requêtes /api/... passent par index.php
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Transmet l'en-tête Authorization à PHP (souvent supprimé en CGI/FastCGI)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    # Fichiers internes interdits
+    RewriteRule ^(src|lib)(/|$) - [F,L]
+    RewriteRule ^config\.php$ - [F,L]
+    # Tout le reste -> index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+<Files "config.php">
+    Require all denied
+</Files>
