@@ -170,9 +170,27 @@ function config(string $key)
 {
     static $config = null;
     if ($config === null) {
-        $config = require __DIR__ . '/../config.php';
+        $file = __DIR__ . '/../config.php';
+        $config = is_file($file) ? require $file : [];
+        if (!is_array($config)) {
+            $config = [];
+        }
     }
     return $config[$key] ?? null;
+}
+
+/** Vérifie que api/config.php existe et contient la base de données et le secret. */
+function require_config(): void
+{
+    if (!is_array(config('db')) || blank(config('jwt_secret'))) {
+        throw new ApiException(500, 'CONFIGURATION_MANQUANTE',
+            'Configuration manquante : copiez api/config.sample.php en api/config.php et renseignez la base de données (voir le guide, étape 4.4)');
+    }
+    $secret = (string) config('jwt_secret');
+    if (strlen($secret) < 32 || strpos($secret, 'A_REMPLACER') === 0) {
+        throw new ApiException(500, 'CONFIGURATION_MANQUANTE',
+            'Configuration : jwt_secret de api/config.php doit être remplacé par 64 caractères aléatoires (voir le guide, étape 4.4)');
+    }
 }
 
 function now_utc(): string

@@ -7,11 +7,17 @@ Options -Indexes
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
     # Fichiers internes interdits
     RewriteRule ^(src|lib)(/|$) - [F,L]
-    RewriteRule ^config\.php$ - [F,L]
+    RewriteRule ^config(\.sample)?\.php$ - [F,L]
     # Tout le reste -> index.php
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
-<Files "config.php">
-    Require all denied
-</Files>
+<FilesMatch "^config(\.sample)?\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

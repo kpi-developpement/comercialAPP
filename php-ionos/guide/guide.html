@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GestCom — Installation sur IONOS (PHP natif)</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.2pt/1.55 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #0f172a; margin: 0; }
+  h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: #64748b; margin: 0 0 14px; }
+  h2 { font-size: 13.5pt; color: #1d4ed8; margin: 22px 0 8px; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 5px; break-after: avoid; }
+  p { margin: 0 0 8px; }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8.8pt; }
+  code { background: #eef2ff; color: #1e293b; border-radius: 4px; padding: 1px 5px; }
+  .callout { border: 1px solid #c7d2fe; border-left: 4px solid #2563eb; background: #f8faff; border-radius: 6px; padding: 10px 14px; margin: 10px 0 12px; break-inside: avoid; }
+  .callout.warn { border-color: #fde68a; border-left-color: #d97706; background: #fffbeb; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; break-inside: avoid; font-size: 9.4pt; }
+  th { text-align: left; font-weight: 600; background: #f1f5f9; padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
+  td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  td:first-child { white-space: nowrap; }
+  pre { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 8.6pt; line-height: 1.45; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin: 6px 0 12px; white-space: pre; break-inside: avoid; }
+  ul { margin: 4px 0 10px; padding-left: 18px; } li { margin: 2px 0; }
+  .ok { color: #15803d; font-weight: 700; } .ko { color: #b91c1c; font-weight: 700; } .at { color: #b45309; font-weight: 700; }
+  .avoid { break-inside: avoid; }
+  .diag { display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; margin: 6px 0 10px; break-inside: avoid; }
+  .diag .box { flex: 1; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; padding: 8px 10px; }
+  .diag .lbl { font-weight: 600; font-size: 9pt; margin-bottom: 4px; color: #1d4ed8; }
+  .diag .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 8.6pt; line-height: 1.5; }
+  .diag .arrows { text-align: center; color: #475569; white-space: nowrap; }
+  .diag .arrows div { margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<h1>GestCom — gestion commerciale sur IONOS</h1>
+<p class="sub">Version PHP natif · guide d'installation complet pour l'équipe IT · 17/12/2026</p>
+
+<div class="callout">
+  <b>En bref.</b> Un site <b>PHP natif</b> (aucun framework, aucun Composer, aucun Node à installer) qui fonctionne sur
+  <b>PHP 8.0 ou plus</b> avec une base <b>MySQL</b>. Il contient toute l'application de gestion commerciale :
+  articles, clients, fournisseurs, devis, commandes, livraisons, factures, avoirs, achats, stock multi-dépôts,
+  inventaires, transferts, règlements, échéancier, tableau de bord et impression PDF.
+  L'installation se fait en 6 étapes : créer la base, importer <code>schema.sql</code>, envoyer les fichiers,
+  remplir <code>api/config.php</code>, brancher le domaine, vérifier avec <code>up.php</code>.
+</div>
+
+<h2>1. Contenu de la livraison</h2>
+<table>
+  <tr><th>Fichier</th><th>Rôle</th></tr>
+  <tr><td><code>gestcom-php.zip</code></td><td>Le site complet, prêt à envoyer sur IONOS : interface (pages et styles compilés), API PHP
+    (<code>api/</code>), génération des PDF, page de vérification <code>up.php</code> et fichiers <code>.htaccess</code> de protection.</td></tr>
+  <tr><td><code>schema.sql</code></td><td>Les 25 tables MySQL et les données de référence. À importer dans phpMyAdmin.
+    Identique à <code>database/schema.sql</code> dans le zip.</td></tr>
+  <tr><td><code>guide.pdf</code></td><td>Ce document.</td></tr>
+</table>
+<p>Le zip contient aussi <code>database/demo.sql</code> (facultatif) : une société, 3 dépôts, 30 articles, 10 clients et
+5 fournisseurs de démonstration, utile pour une présentation ou une formation.</p>
+
+<h2>2. Fonctionnement</h2>
+<div class="diag">
+  <div class="box"><div class="lbl">Navigateur (PC, tablette)</div>
+    <div class="mono">Interface GestCom<br>(pages + JavaScript)</div></div>
+  <div class="arrows mono"><div>HTTPS /api/v1/… →</div><div>← JSON / PDF</div></div>
+  <div class="box"><div class="lbl">IONOS — hébergement PHP</div>
+    <div class="mono">pages : index.html, _next/ …<br>API&nbsp;&nbsp; : api/index.php (PHP 8)<br>MySQL : 25 tables (schema.sql)</div></div>
+</div>
+<ul>
+  <li>Les pages sont des fichiers statiques ; toutes les données passent par l'API <code>/api/v1/…</code>,
+    traitée par <code>api/index.php</code> grâce au fichier <code>.htaccess</code> de la racine.</li>
+  <li>Chaque utilisateur se connecte avec son identifiant ; la session est un jeton signé (HMAC-SHA256)
+    valable 12 heures. Les droits dépendent du rôle : <b>Administrateur</b>, <b>Commercial</b>, <b>Magasinier</b>, <b>Comptable</b>.</li>
+  <li>Les calculs (totaux HT/TVA/TTC, stock, prix moyen pondéré, soldes, numérotation) sont faits côté serveur,
+    dans des transactions : une opération passe entièrement ou ne change rien.</li>
+</ul>
+
+<h3>Les tables</h3>
+<table>
+  <tr><th>Domaine</th><th>Tables</th></tr>
+  <tr><td>Paramètres</td><td><code>utilisateur</code>, <code>societe</code>, <code>taux_tva</code>, <code>mode_reglement</code>, <code>numerotation_config</code>, <code>sequence_document</code></td></tr>
+  <tr><td>Catalogue</td><td><code>famille</code>, <code>article</code></td></tr>
+  <tr><td>Tiers</td><td><code>client</code>, <code>fournisseur</code>, <code>fournisseur_contact</code>, <code>client_article_suggere</code></td></tr>
+  <tr><td>Ventes / achats</td><td><code>document_vente</code>, <code>document_vente_ligne</code>, <code>document_achat</code>, <code>document_achat_ligne</code></td></tr>
+  <tr><td>Stock</td><td><code>depot</code>, <code>stock_article_depot</code>, <code>stock_mouvement</code>, <code>inventaire</code>, <code>inventaire_ligne</code>, <code>transfert</code>, <code>transfert_ligne</code></td></tr>
+  <tr><td>Règlements</td><td><code>reglement</code>, <code>reglement_affectation</code></td></tr>
+</table>
+<p>Données de référence créées par <code>schema.sql</code> : la fiche société (à compléter), les taux de TVA 20 / 14 / 10 / 7 / 0 %,
+5 modes de règlement (espèces, chèque, effet, virement, carte), la numérotation des 13 types de documents
+(<code>FA-2026-00001</code>…), le dépôt principal et 4 comptes (section 5).</p>
+
+<h2>3. Prérequis IONOS</h2>
+<table>
+  <tr><th>Élément</th><th>Valeur</th></tr>
+  <tr><td>PHP</td><td><b>8.0 ou plus</b> (8.2 / 8.3 conseillé). Extensions : <code>pdo_mysql</code>, <code>json</code>, <code>mbstring</code>, <code>iconv</code> (standard chez IONOS)</td></tr>
+  <tr><td>Base de données</td><td>MySQL 8 (proposé par IONOS) ou MariaDB 10.3+, <code>utf8mb4</code></td></tr>
+  <tr><td>Serveur web</td><td>Apache (standard IONOS) — les fichiers <code>.htaccess</code> doivent être pris en compte</td></tr>
+  <tr><td>Adresse</td><td>Un <b>domaine ou sous-domaine dédié</b> (ex. <code>gestion.mondomaine.ma</code>) pointant sur le dossier du site</td></tr>
+  <tr><td>HTTPS</td><td><b>Obligatoire</b> : certificat SSL IONOS activé sur ce domaine</td></tr>
+  <tr><td>Accès</td><td>SFTP ou gestionnaire de fichiers IONOS (SSH non nécessaire)</td></tr>
+</table>
+
+<h2>4. Installation pas à pas</h2>
+
+<h3>4.1 Créer la base MySQL</h3>
+<p>IONOS → <b>Hébergement</b> → <b>Bases de données</b> → <b>Créer une base de données MySQL</b>. Donner une description
+(ex. « gestcom »), choisir un mot de passe. IONOS affiche ensuite 4 identifiants à noter :</p>
+<table>
+  <tr><th>Identifiant IONOS</th><th>Exemple</th><th>Dans <code>api/config.php</code></th></tr>
+  <tr><td>Nom d'hôte</td><td><code>db5012345678.hosting-data.io</code></td><td><code>'host'</code></td></tr>
+  <tr><td>Nom de la base</td><td><code>dbs12345678</code></td><td><code>'name'</code></td></tr>
+  <tr><td>Nom d'utilisateur</td><td><code>dbu12345678</code></td><td><code>'user'</code></td></tr>
+  <tr><td>Mot de passe</td><td>(choisi à la création)</td><td><code>'password'</code></td></tr>
+</table>
+<p>Le port est <code>3306</code> (déjà rempli). Les noms sont imposés par IONOS : il n'y a rien à inventer.</p>
+
+<h3>4.2 Créer les tables</h3>
+<p>IONOS → la base → <b>Ouvrir phpMyAdmin</b> → sélectionner la base à gauche → onglet <b>Importer</b> →
+<code>schema.sql</code> → <b>Exécuter</b>. Les 25 tables apparaissent avec les données de référence.</p>
+<p>Facultatif, pour une démonstration : importer ensuite <code>database/demo.sql</code> (dans le zip) de la même façon, <b>une seule fois</b>.
+Pour un démarrage réel, ne pas l'importer.</p>
+<p>Réimporter <code>schema.sql</code> plus tard ne supprime rien : il crée seulement les tables manquantes et ne remplit
+que les tables encore vides.</p>
+
+<h3>4.3 Envoyer les fichiers</h3>
+<p>Dézipper <code>gestcom-php.zip</code> sur un PC, puis envoyer <b>tout le contenu</b> par SFTP dans un dossier, par exemple
+<code>/gestcom</code>. On doit y trouver directement <code>index.html</code>, <code>up.php</code>, <code>_next/</code>, <code>api/</code>, <code>database/</code>…</p>
+<div class="callout warn">
+  <b>Fichiers cachés.</b> Les fichiers <code>.htaccess</code> (racine, <code>api/</code>, <code>api/src/</code>, <code>api/lib/</code>, <code>database/</code>)
+  font fonctionner l'API et protègent la configuration. Activer l'affichage des fichiers cachés dans le client SFTP
+  (FileZilla : <i>Serveur → Forcer l'affichage des fichiers cachés</i>) et vérifier qu'ils sont bien envoyés.
+</div>
+
+<h3>4.4 Créer le fichier de configuration</h3>
+<p>Dans <code>/gestcom/api/</code>, copier <code>config.sample.php</code> en <code>config.php</code> et remplir :</p>
+<pre>return [
+    'db' => [
+        'host'     => 'db5012345678.hosting-data.io',   // étape 4.1
+        'port'     => 3306,
+        'name'     => 'dbs12345678',
+        'user'     => 'dbu12345678',
+        'password' => 'le mot de passe MySQL',
+    ],
+    'jwt_secret' => '64 caractères, voir ci-dessous',
+    'jwt_expiration_minutes' => 720,                    // durée d'une connexion (12 h)
+    'timezone'   => 'Africa/Casablanca',                // fuseau de l'entreprise
+    'debug'      => false,                              // true seulement pour diagnostiquer
+];</pre>
+<p>Générer <code>jwt_secret</code> sur n'importe quelle machine qui a PHP (ou avec tout générateur de 64 caractères hexadécimaux) :</p>
+<pre>php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"</pre>
+<div class="callout">
+  <b>Secret.</b> Cette clé signe les connexions des utilisateurs. Elle reste sur le serveur : il n'y a <b>pas</b> besoin de la
+  transmettre à qui que ce soit. La changer plus tard déconnecte simplement tout le monde.
+  <code>api/config.php</code> n'est jamais servi au public (protégé par <code>.htaccess</code>).
+</div>
+
+<h3>4.5 Brancher le domaine</h3>
+<ul>
+  <li>IONOS → <b>Domaines &amp; SSL</b> → le domaine ou sous-domaine (ex. <code>gestion.mondomaine.ma</code>) →
+    <b>Utilisation / Destination</b> : <b>Webspace</b>, dossier <code>/gestcom</code>.</li>
+  <li>L'application doit être à la <b>racine</b> de ce domaine : <code>https://gestion.mondomaine.ma/</code> et non
+    <code>https://mondomaine.ma/gestcom/</code>. Un sous-domaine dédié est la solution la plus simple.</li>
+  <li>Activer le <b>certificat SSL</b> sur ce domaine. Le site redirige automatiquement http → https.</li>
+  <li>IONOS → <b>Hébergement</b> → <b>Réglages PHP</b> : choisir la version 8.x la plus récente proposée.</li>
+</ul>
+
+<h3>4.6 Vérifier</h3>
+<p>Ouvrir <code>https://gestion.mondomaine.ma/up.php</code>. Résultat attendu :</p>
+<pre><span class="ok">[OK]</span>        PHP 8.x.x
+<span class="ok">[OK]</span>        Extensions pdo_mysql, json, mbstring, iconv
+<span class="ok">[OK]</span>        Fichier api/config.php
+<span class="ok">[OK]</span>        Clé secrète jwt_secret
+<span class="ok">[OK]</span>        Connexion à la base de données
+<span class="ok">[OK]</span>        Tables (25 / 25)
+<span class="ok">[OK]</span>        Données de référence — comptes actifs : 4, société : 1
+<span class="at">[ATTENTION]</span> Mot de passe du compte admin changé       (passe en [OK] après la section 5)
+<span class="ok">[OK]</span>        Dossier temporaire PHP accessible en écriture
+<span class="ok">[OK]</span>        HTTPS
+<span class="ok">[OK]</span>        API /api/v1/health (réécriture d'URL .htaccess)</pre>
+<p>Chaque ligne en erreur indique quoi corriger. <b>Contrôle de sécurité</b> : <code>https://…/api/config.php</code> et
+<code>https://…/database/schema.sql</code> doivent répondre <b>403 Forbidden</b>.</p>
+
+<h2>5. Première connexion</h2>
+<p>Ouvrir <code>https://gestion.mondomaine.ma/</code> : l'écran de connexion s'affiche. Comptes créés par <code>schema.sql</code> :</p>
+<table>
+  <tr><th>Identifiant</th><th>Mot de passe initial</th><th>Rôle — accès</th></tr>
+  <tr><td><code>admin</code></td><td><code>admin123</code></td><td>Administrateur — tout, dont utilisateurs et paramètres</td></tr>
+  <tr><td><code>commercial</code></td><td><code>demo1234</code></td><td>Commercial — ventes et achats, clients, fournisseurs, articles, tableau de bord ; règlements en consultation</td></tr>
+  <tr><td><code>magasinier</code></td><td><code>demo1234</code></td><td>Magasinier — stock, inventaires, transferts, livraisons, commandes fournisseur et réceptions, articles</td></tr>
+  <tr><td><code>comptable</code></td><td><code>demo1234</code></td><td>Comptable — règlements et échéancier, clients, fournisseurs, tableau de bord ; ventes, achats et stock en consultation</td></tr>
+</table>
+<ol>
+  <li>Se connecter avec <code>admin</code> / <code>admin123</code>.</li>
+  <li><b>Administration → Utilisateurs</b> : pour chaque compte, <i>Réinitialiser le mot de passe</i> (8 caractères minimum),
+    créer les comptes nominatifs des employés et <b>désactiver</b> les comptes génériques inutilisés.</li>
+  <li><b>Administration → Paramètres</b> : compléter la fiche société (raison sociale, adresse, ICE, RC, IF, patente, CNSS, RIB,
+    logo, pied de page). Ces informations apparaissent sur tous les PDF (devis, factures…). Vérifier aussi les taux de TVA,
+    les préfixes de numérotation et l'autorisation du stock négatif.</li>
+  <li><b>Stock → Dépôts</b> : créer les dépôts réels si besoin, puis saisir familles, articles, clients et fournisseurs
+    (ou réaliser un inventaire initial pour les quantités en stock).</li>
+</ol>
+
+<h2>6. Récapitulatif des identifiants</h2>
+<table>
+  <tr><th>Identifiant</th><th>Où le trouver / le créer</th><th>Où le mettre</th></tr>
+  <tr><td>Hôte, base, utilisateur,<br>mot de passe MySQL</td><td>IONOS, étape 4.1</td><td><code>api/config.php</code> → <code>'db'</code></td></tr>
+  <tr><td>Clé secrète</td><td>Générée, étape 4.4</td><td><code>api/config.php</code> → <code>'jwt_secret'</code> (reste sur le serveur)</td></tr>
+  <tr><td>Adresse du site</td><td>Domaine IONOS, étape 4.5</td><td>À communiquer aux utilisateurs</td></tr>
+  <tr><td>Comptes utilisateurs</td><td>Section 5, puis Administration → Utilisateurs</td><td>Dans l'application (table <code>utilisateur</code>)</td></tr>
+</table>
+
+<h2>7. Mises à jour et sauvegardes</h2>
+<ul>
+  <li><b>Nouvelle version</b> : remplacer tous les fichiers <b>sauf</b> <code>api/config.php</code>.</li>
+  <li>Si la structure change, réimporter <code>database/schema.sql</code> (ne crée que ce qui manque, ne supprime rien).</li>
+  <li><b>Sauvegarde</b> : toutes les données sont dans la base MySQL. phpMyAdmin → la base → <b>Exporter</b> → SQL, au moins
+    une fois par semaine (en plus des sauvegardes automatiques IONOS). Pour restaurer : importer ce fichier dans une base vide.</li>
+</ul>
+
+<h2>8. Sécurité — résumé</h2>
+<ul>
+  <li>Mots de passe stockés en <b>bcrypt</b> (jamais en clair) ; jeton de connexion signé HMAC-SHA256, valable 12 heures.</li>
+  <li>Droits vérifiés côté serveur à chaque requête selon le rôle ; comptes désactivés refusés immédiatement.</li>
+  <li>Toutes les requêtes SQL sont préparées (pas d'injection SQL) ; montants et stocks recalculés côté serveur.</li>
+  <li>Dossiers <code>api/src/</code>, <code>api/lib/</code>, <code>database/</code>, fichiers <code>config*.php</code> et fichiers cachés interdits par <code>.htaccess</code>.</li>
+  <li>HTTPS forcé. Conseillé : un utilisateur MySQL dédié à cette base uniquement (c'est le cas par défaut chez IONOS).</li>
+</ul>
+
+<h2>9. En cas de problème</h2>
+<table>
+  <tr><th>Symptôme</th><th>Cause probable / solution</th></tr>
+  <tr><td>« Configuration manquante »</td><td><code>api/config.php</code> absent ou <code>jwt_secret</code> non remplacé (étape 4.4)</td></tr>
+  <tr><td><code>up.php</code> : erreur base de données</td><td>Identifiants MySQL faux (étape 4.1), ou <code>schema.sql</code> pas importé (étape 4.2)</td></tr>
+  <tr><td><code>up.php</code> : erreur API / page 404 IONOS sur <code>/api/v1/health</code></td><td>Le fichier <code>.htaccess</code> de la racine n'a pas été envoyé (fichier caché, étape 4.3)</td></tr>
+  <tr><td>Page blanche ou sans mise en forme</td><td>Dossier <code>_next/</code> incomplet, ou site placé dans un sous-dossier au lieu de la racine du domaine (étape 4.5)</td></tr>
+  <tr><td>« Identifiant ou mot de passe incorrect »</td><td>Compte désactivé ou mot de passe changé ; un administrateur peut le réinitialiser</td></tr>
+  <tr><td>« Une erreur inattendue est survenue »</td><td>Mettre <code>'debug' => true</code> dans <code>api/config.php</code>, refaire l'action pour lire le détail, puis remettre <code>false</code></td></tr>
+</table>
+<p>Journaux : logs PHP d'IONOS (Hébergement → Logs).</p>
+
+<div class="callout">
+  <b>Rien d'autre n'est nécessaire</b> : pas de Composer, pas de Node, pas de tâche planifiée, pas d'accès SSH.
+  Une fois <code>up.php</code> au vert, l'application est prête à l'emploi.
+</div>
+
+</body>
+</html>

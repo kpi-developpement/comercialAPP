@@ -197,6 +197,7 @@ function dispatch(): void
         http_response_code(204);
         return;
     }
+    require_config();
     $path = api_path();
     $allowed = false;
     foreach (routes() as [$m, $pattern, $roles, $handler]) {

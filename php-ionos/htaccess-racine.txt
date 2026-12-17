@@ -10,8 +10,15 @@ AddDefaultCharset UTF-8
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Dossier d'installation (scripts SQL) interdit au public
-    RewriteRule ^install(/|$) - [F,L]
+    # Redirection automatique http -> https (sauf tests en local)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Scripts SQL et fichiers cachés interdits au public
+    RewriteRule ^database(/|$) - [F,L]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
     # API PHP
     RewriteRule ^api/v1(/.*)?$ api/index.php [QSA,L]

@@ -1,9 +1,11 @@
 -- GestCom – schéma MySQL / MariaDB (IONOS)
--- Importer ce fichier une seule fois dans la base vide (phpMyAdmin > Importer).
+-- À importer dans phpMyAdmin (onglet Importer). MySQL 5.7+ / 8 ou MariaDB 10.3+, utf8mb4.
+-- Ré-importer ce fichier ne supprime rien : il crée seulement les tables manquantes et
+-- n'ajoute les données de référence que dans les tables encore vides.
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-CREATE TABLE utilisateur (
+CREATE TABLE IF NOT EXISTS utilisateur (
     id            BIGINT AUTO_INCREMENT PRIMARY KEY,
     username      VARCHAR(50)  NOT NULL,
     password_hash VARCHAR(100) NOT NULL,
@@ -19,7 +21,7 @@ CREATE TABLE utilisateur (
     UNIQUE KEY ux_utilisateur_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE societe (
+CREATE TABLE IF NOT EXISTS societe (
     id                      BIGINT AUTO_INCREMENT PRIMARY KEY,
     raison_sociale          VARCHAR(150) NOT NULL,
     forme_juridique         VARCHAR(30),
@@ -75,7 +77,7 @@ CREATE TABLE societe (
     version                 BIGINT       NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE taux_tva (
+CREATE TABLE IF NOT EXISTS taux_tva (
     id         BIGINT AUTO_INCREMENT PRIMARY KEY,
     taux       DECIMAL(5, 2) NOT NULL,
     libelle    VARCHAR(50)   NOT NULL,
@@ -89,7 +91,7 @@ CREATE TABLE taux_tva (
     UNIQUE KEY ux_taux_tva (taux)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE mode_reglement (
+CREATE TABLE IF NOT EXISTS mode_reglement (
     id         BIGINT AUTO_INCREMENT PRIMARY KEY,
     code       VARCHAR(20) NOT NULL,
     libelle    VARCHAR(50) NOT NULL,
@@ -102,7 +104,7 @@ CREATE TABLE mode_reglement (
     UNIQUE KEY ux_mode_reglement (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE numerotation_config (
+CREATE TABLE IF NOT EXISTS numerotation_config (
     id            BIGINT AUTO_INCREMENT PRIMARY KEY,
     type_document VARCHAR(30) NOT NULL,
     prefixe       VARCHAR(10) NOT NULL,
@@ -115,7 +117,7 @@ CREATE TABLE numerotation_config (
     UNIQUE KEY ux_numerotation_type (type_document)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE sequence_document (
+CREATE TABLE IF NOT EXISTS sequence_document (
     id            BIGINT AUTO_INCREMENT PRIMARY KEY,
     type_document VARCHAR(30) NOT NULL,
     annee         INT         NOT NULL,
@@ -128,7 +130,7 @@ CREATE TABLE sequence_document (
     UNIQUE KEY ux_sequence_type_annee (type_document, annee)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE famille (
+CREATE TABLE IF NOT EXISTS famille (
     id         BIGINT AUTO_INCREMENT PRIMARY KEY,
     code       VARCHAR(30)  NOT NULL,
     libelle    VARCHAR(120) NOT NULL,
@@ -143,7 +145,7 @@ CREATE TABLE famille (
     CONSTRAINT fk_famille_parent FOREIGN KEY (parent_id) REFERENCES famille (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE article (
+CREATE TABLE IF NOT EXISTS article (
     id             BIGINT AUTO_INCREMENT PRIMARY KEY,
     code           VARCHAR(30)    NOT NULL,
     designation    VARCHAR(200)   NOT NULL,
@@ -170,7 +172,7 @@ CREATE TABLE article (
     CONSTRAINT fk_article_famille FOREIGN KEY (famille_id) REFERENCES famille (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE depot (
+CREATE TABLE IF NOT EXISTS depot (
     id         BIGINT AUTO_INCREMENT PRIMARY KEY,
     code       VARCHAR(20)  NOT NULL,
     libelle    VARCHAR(100) NOT NULL,
@@ -185,7 +187,7 @@ CREATE TABLE depot (
     UNIQUE KEY ux_depot_code (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE client (
+CREATE TABLE IF NOT EXISTS client (
     id                    BIGINT AUTO_INCREMENT PRIMARY KEY,
     code                  VARCHAR(30)    NOT NULL,
     raison_sociale        VARCHAR(150)   NOT NULL,
@@ -243,7 +245,7 @@ CREATE TABLE client (
     CONSTRAINT fk_client_depot FOREIGN KEY (depot_id) REFERENCES depot (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE fournisseur (
+CREATE TABLE IF NOT EXISTS fournisseur (
     id                     BIGINT AUTO_INCREMENT PRIMARY KEY,
     code                   VARCHAR(30)   NOT NULL,
     raison_sociale         VARCHAR(150)  NOT NULL,
@@ -305,7 +307,7 @@ CREATE TABLE fournisseur (
     KEY ix_fournisseur_raison_sociale (raison_sociale)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE fournisseur_contact (
+CREATE TABLE IF NOT EXISTS fournisseur_contact (
     id             BIGINT AUTO_INCREMENT PRIMARY KEY,
     fournisseur_id BIGINT       NOT NULL,
     nom            VARCHAR(80)  NOT NULL,
@@ -322,7 +324,7 @@ CREATE TABLE fournisseur_contact (
     CONSTRAINT fk_contact_fournisseur FOREIGN KEY (fournisseur_id) REFERENCES fournisseur (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE client_article_suggere (
+CREATE TABLE IF NOT EXISTS client_article_suggere (
     id         BIGINT AUTO_INCREMENT PRIMARY KEY,
     client_id  BIGINT      NOT NULL,
     article_id BIGINT      NOT NULL,
@@ -336,7 +338,7 @@ CREATE TABLE client_article_suggere (
     CONSTRAINT fk_suggere_article FOREIGN KEY (article_id) REFERENCES article (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE stock_article_depot (
+CREATE TABLE IF NOT EXISTS stock_article_depot (
     id         BIGINT AUTO_INCREMENT PRIMARY KEY,
     article_id BIGINT         NOT NULL,
     depot_id   BIGINT         NOT NULL,
@@ -352,7 +354,7 @@ CREATE TABLE stock_article_depot (
     CONSTRAINT fk_stock_depot FOREIGN KEY (depot_id) REFERENCES depot (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE stock_mouvement (
+CREATE TABLE IF NOT EXISTS stock_mouvement (
     id               BIGINT AUTO_INCREMENT PRIMARY KEY,
     date_mouvement   DATETIME(6)    NOT NULL,
     article_id       BIGINT         NOT NULL,
@@ -378,7 +380,7 @@ CREATE TABLE stock_mouvement (
     CONSTRAINT fk_mouvement_depot FOREIGN KEY (depot_id) REFERENCES depot (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE document_vente (
+CREATE TABLE IF NOT EXISTS document_vente (
     id                 BIGINT AUTO_INCREMENT PRIMARY KEY,
     type               VARCHAR(30)    NOT NULL,
     numero             VARCHAR(30) NULL,
@@ -414,7 +416,7 @@ CREATE TABLE document_vente (
     CONSTRAINT fk_dv_depot FOREIGN KEY (depot_id) REFERENCES depot (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE document_vente_ligne (
+CREATE TABLE IF NOT EXISTS document_vente_ligne (
     id                 BIGINT AUTO_INCREMENT PRIMARY KEY,
     document_id        BIGINT         NOT NULL,
     ordre              INT            NOT NULL,
@@ -447,7 +449,7 @@ CREATE TABLE document_vente_ligne (
     CONSTRAINT fk_dvl_document FOREIGN KEY (document_id) REFERENCES document_vente (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE document_achat (
+CREATE TABLE IF NOT EXISTS document_achat (
     id                    BIGINT AUTO_INCREMENT PRIMARY KEY,
     type                  VARCHAR(30)    NOT NULL,
     numero                VARCHAR(30) NULL,
@@ -482,11 +484,40 @@ CREATE TABLE document_achat (
     CONSTRAINT fk_da_depot FOREIGN KEY (depot_id) REFERENCES depot (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE document_achat_ligne LIKE document_vente_ligne;
-ALTER TABLE document_achat_ligne
-    ADD CONSTRAINT fk_dal_document FOREIGN KEY (document_id) REFERENCES document_achat (id) ON DELETE CASCADE;
+CREATE TABLE IF NOT EXISTS document_achat_ligne (
+    id                 BIGINT AUTO_INCREMENT PRIMARY KEY,
+    document_id        BIGINT         NOT NULL,
+    ordre              INT            NOT NULL,
+    article_id         BIGINT NULL,
+    article_code       VARCHAR(30),
+    designation        VARCHAR(255)   NOT NULL,
+    unite              VARCHAR(20),
+    quantite           DECIMAL(15, 3) NOT NULL,
+    prix_unitaire_ht   DECIMAL(15, 3) NOT NULL,
+    remise_pct         DECIMAL(5, 2)  NOT NULL DEFAULT 0,
+    taux_tva           DECIMAL(5, 2)  NOT NULL DEFAULT 0,
+    montant_remise     DECIMAL(15, 2) NOT NULL DEFAULT 0,
+    montant_ht         DECIMAL(15, 2) NOT NULL DEFAULT 0,
+    montant_tva        DECIMAL(15, 2) NOT NULL DEFAULT 0,
+    montant_ttc        DECIMAL(15, 2) NOT NULL DEFAULT 0,
+    quantite_restante  DECIMAL(15, 3) NOT NULL DEFAULT 0,
+    source_ligne_id    BIGINT NULL,
+    source_document_id BIGINT NULL,
+    article_stocke     TINYINT(1)     NOT NULL DEFAULT 0,
+    impacte_stock      TINYINT(1)     NOT NULL DEFAULT 0,
+    cout_unitaire      DECIMAL(15, 3) NOT NULL DEFAULT 0,
+    created_at         DATETIME(6)    NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at         DATETIME(6)    NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    created_by         VARCHAR(50),
+    updated_by         VARCHAR(50),
+    version            BIGINT         NOT NULL DEFAULT 0,
+    KEY ix_document_achat_ligne_doc (document_id),
+    KEY ix_document_achat_ligne_source (source_ligne_id),
+    KEY ix_document_achat_ligne_article (article_id),
+    CONSTRAINT fk_dal_document FOREIGN KEY (document_id) REFERENCES document_achat (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE reglement (
+CREATE TABLE IF NOT EXISTS reglement (
     id              BIGINT AUTO_INCREMENT PRIMARY KEY,
     numero          VARCHAR(30)    NOT NULL,
     sens            VARCHAR(20)    NOT NULL,
@@ -511,7 +542,7 @@ CREATE TABLE reglement (
     KEY ix_reglement_echeance (date_echeance)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE reglement_affectation (
+CREATE TABLE IF NOT EXISTS reglement_affectation (
     id              BIGINT AUTO_INCREMENT PRIMARY KEY,
     reglement_id    BIGINT         NOT NULL,
     document_id     BIGINT         NOT NULL,
@@ -527,7 +558,7 @@ CREATE TABLE reglement_affectation (
     CONSTRAINT fk_affectation_reglement FOREIGN KEY (reglement_id) REFERENCES reglement (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE inventaire (
+CREATE TABLE IF NOT EXISTS inventaire (
     id              BIGINT AUTO_INCREMENT PRIMARY KEY,
     numero          VARCHAR(30) NULL,
     depot_id        BIGINT      NOT NULL,
@@ -543,7 +574,7 @@ CREATE TABLE inventaire (
     CONSTRAINT fk_inventaire_depot FOREIGN KEY (depot_id) REFERENCES depot (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE inventaire_ligne (
+CREATE TABLE IF NOT EXISTS inventaire_ligne (
     id                 BIGINT AUTO_INCREMENT PRIMARY KEY,
     inventaire_id      BIGINT         NOT NULL,
     article_id         BIGINT         NOT NULL,
@@ -561,7 +592,7 @@ CREATE TABLE inventaire_ligne (
     CONSTRAINT fk_il_article FOREIGN KEY (article_id) REFERENCES article (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE transfert (
+CREATE TABLE IF NOT EXISTS transfert (
     id                   BIGINT AUTO_INCREMENT PRIMARY KEY,
     numero               VARCHAR(30) NULL,
     depot_source_id      BIGINT      NOT NULL,
@@ -579,7 +610,7 @@ CREATE TABLE transfert (
     CONSTRAINT fk_transfert_destination FOREIGN KEY (depot_destination_id) REFERENCES depot (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE transfert_ligne (
+CREATE TABLE IF NOT EXISTS transfert_ligne (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     transfert_id BIGINT         NOT NULL,
     article_id   BIGINT         NOT NULL,
@@ -600,23 +631,32 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- Données de référence --------------------------------------------------------------------------------------------
 INSERT INTO societe (raison_sociale, code, devise, autoriser_stock_negatif, pied_de_page)
-VALUES ('Ma Société SARL', '000', 'MAD', 0, 'Merci pour votre confiance.');
+SELECT * FROM (
+    SELECT 'Ma Société SARL' AS c1, '000' AS c2, 'MAD' AS c3, 0 AS c4, 'Merci pour votre confiance.' AS c5
+) AS init
+WHERE NOT EXISTS (SELECT 1 FROM societe);
 
-INSERT INTO taux_tva (taux, libelle, actif, par_defaut) VALUES
-    (20.00, 'TVA 20 %', 1, 1),
-    (14.00, 'TVA 14 %', 1, 0),
-    (10.00, 'TVA 10 %', 1, 0),
-    (7.00,  'TVA 7 %',  1, 0),
-    (0.00,  'Exonéré',  1, 0);
+INSERT INTO taux_tva (taux, libelle, actif, par_defaut)
+SELECT * FROM (
+    SELECT 20.00 AS c1, 'TVA 20 %' AS c2, 1 AS c3, 1 AS c4
+    UNION ALL SELECT 14.00, 'TVA 14 %', 1, 0
+    UNION ALL SELECT 10.00, 'TVA 10 %', 1, 0
+    UNION ALL SELECT 7.00,  'TVA 7 %',  1, 0
+    UNION ALL SELECT 0.00,  'Exonéré',  1, 0
+) AS init
+WHERE NOT EXISTS (SELECT 1 FROM taux_tva);
 
-INSERT INTO mode_reglement (code, libelle, actif) VALUES
-    ('ESPECES', 'Espèces', 1),
-    ('CHEQUE', 'Chèque', 1),
-    ('EFFET', 'Effet (LCN)', 1),
-    ('VIREMENT', 'Virement', 1),
-    ('CARTE', 'Carte bancaire', 1);
+INSERT INTO mode_reglement (code, libelle, actif)
+SELECT * FROM (
+    SELECT 'ESPECES' AS c1, 'Espèces' AS c2, 1 AS c3
+    UNION ALL SELECT 'CHEQUE', 'Chèque', 1
+    UNION ALL SELECT 'EFFET', 'Effet (LCN)', 1
+    UNION ALL SELECT 'VIREMENT', 'Virement', 1
+    UNION ALL SELECT 'CARTE', 'Carte bancaire', 1
+) AS init
+WHERE NOT EXISTS (SELECT 1 FROM mode_reglement);
 
-INSERT INTO numerotation_config (type_document, prefixe, longueur) VALUES
+INSERT IGNORE INTO numerotation_config (type_document, prefixe, longueur) VALUES
     ('DEVIS', 'DEV', 5),
     ('BON_COMMANDE', 'BC', 5),
     ('BON_LIVRAISON', 'BL', 5),
@@ -631,11 +671,18 @@ INSERT INTO numerotation_config (type_document, prefixe, longueur) VALUES
     ('INVENTAIRE', 'INV', 5),
     ('TRANSFERT', 'TRF', 5);
 
-INSERT INTO depot (code, libelle, actif, par_defaut) VALUES ('PRINCIPAL', 'Dépôt principal', 1, 1);
+INSERT INTO depot (code, libelle, actif, par_defaut)
+SELECT * FROM (
+    SELECT 'PRINCIPAL' AS c1, 'Dépôt principal' AS c2, 1 AS c3, 1 AS c4
+) AS init
+WHERE NOT EXISTS (SELECT 1 FROM depot);
 
 -- Comptes initiaux (à changer après la 1re connexion) : admin / admin123, autres / demo1234
-INSERT INTO utilisateur (username, password_hash, nom_complet, role, actif) VALUES
-    ('admin', '$2a$10$0XuIXSob4tmv8g0XKGsFxuF0lfAxm6xxNVY7GPnDgBlPEwywTIwN.', 'Administrateur', 'ADMIN', 1),
-    ('commercial', '$2a$10$BmfmelrTN1ONfFKKJwMSc.LqDZlYICANTGnQ6UprYCAKDLtAQ0gh2', 'Commercial', 'COMMERCIAL', 1),
-    ('magasinier', '$2a$10$BmfmelrTN1ONfFKKJwMSc.LqDZlYICANTGnQ6UprYCAKDLtAQ0gh2', 'Magasinier', 'MAGASINIER', 1),
-    ('comptable', '$2a$10$BmfmelrTN1ONfFKKJwMSc.LqDZlYICANTGnQ6UprYCAKDLtAQ0gh2', 'Comptable', 'COMPTABLE', 1);
+INSERT INTO utilisateur (username, password_hash, nom_complet, role, actif)
+SELECT * FROM (
+    SELECT 'admin' AS c1, '$2a$10$0XuIXSob4tmv8g0XKGsFxuF0lfAxm6xxNVY7GPnDgBlPEwywTIwN.' AS c2, 'Administrateur' AS c3, 'ADMIN' AS c4, 1 AS c5
+    UNION ALL SELECT 'commercial', '$2a$10$BmfmelrTN1ONfFKKJwMSc.LqDZlYICANTGnQ6UprYCAKDLtAQ0gh2', 'Commercial', 'COMMERCIAL', 1
+    UNION ALL SELECT 'magasinier', '$2a$10$BmfmelrTN1ONfFKKJwMSc.LqDZlYICANTGnQ6UprYCAKDLtAQ0gh2', 'Magasinier', 'MAGASINIER', 1
+    UNION ALL SELECT 'comptable', '$2a$10$BmfmelrTN1ONfFKKJwMSc.LqDZlYICANTGnQ6UprYCAKDLtAQ0gh2', 'Comptable', 'COMPTABLE', 1
+) AS init
+WHERE NOT EXISTS (SELECT 1 FROM utilisateur);
