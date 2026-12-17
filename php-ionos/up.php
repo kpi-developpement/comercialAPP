@@ -16,8 +16,8 @@ $ok = function (bool $cond, string $libelle, string $detail = '', bool $bloquant
 };
 
 // 1. PHP et extensions
-$ok(PHP_VERSION_ID >= 80000, 'PHP ' . PHP_VERSION, PHP_VERSION_ID >= 80000 ? '' : 'PHP 8.0 minimum : IONOS > Hébergement > Réglages PHP');
-$manquantes = array_values(array_filter(['pdo_mysql', 'json', 'mbstring', 'iconv'], fn ($e) => !extension_loaded($e)));
+$ok(PHP_VERSION_ID >= 70000, 'PHP ' . PHP_VERSION, PHP_VERSION_ID >= 70000 ? '' : 'PHP 7.0 minimum : IONOS > Hébergement > Réglages PHP');
+$manquantes = array_values(array_filter(['pdo_mysql', 'json', 'mbstring', 'iconv'], function ($x) { return !extension_loaded($x); }));
 $ok(!$manquantes, 'Extensions pdo_mysql, json, mbstring, iconv', $manquantes ? 'manquante(s) : ' . implode(', ', $manquantes) : '');
 
 // 2. Configuration
@@ -76,8 +76,8 @@ $ok(is_writable(sys_get_temp_dir()), 'Dossier temporaire PHP accessible en écri
 $https = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 $ok($https, 'HTTPS', 'activer le certificat SSL IONOS sur le domaine (étape 4.5)', false);
 
-$erreurs = count(array_filter($lignes, fn ($l) => $l[0] === 'ERREUR'));
-$e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+$erreurs = count(array_filter($lignes, function ($l) { return $l[0] === 'ERREUR'; }));
+$e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
 ?><!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -102,7 +102,7 @@ $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
   <h1>GestCom — vérification de l'installation</h1>
   <p><?= $e(date('d/m/Y H:i')) ?> · <?= $e($_SERVER['HTTP_HOST'] ?? '') ?></p>
   <ul>
-<?php foreach ($lignes as [$statut, $libelle, $detail]): ?>
+<?php foreach ($lignes as list($statut, $libelle, $detail)): ?>
     <li><span class="s <?= $statut ?>">[<?= $statut ?>]</span><span><?= $e($libelle) ?></span><?php if ($statut !== 'OK' && $detail !== ''): ?><small><?= $e($detail) ?></small><?php endif ?></li>
 <?php endforeach ?>
     <li id="api"><span class="s ATTENTE">[…]</span><span>API /api/v1/health (réécriture d'URL .htaccess)</span></li>

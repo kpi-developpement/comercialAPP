@@ -23,7 +23,7 @@ const R_DASHBOARD = ['ADMIN', 'COMMERCIAL', 'COMPTABLE'];
 
 final class Auth
 {
-    public static ?array $user = null;
+    public static $user = null;
 }
 
 function current_username(): string
@@ -31,13 +31,13 @@ function current_username(): string
     return Auth::$user['username'] ?? 'system';
 }
 
-function current_role(): ?string
+function current_role()
 {
     return Auth::$user['role'] ?? null;
 }
 
 /** Refuse la requête (403) si l'utilisateur n'a aucun des rôles. */
-function require_roles(array $roles): void
+function require_roles(array $roles)
 {
     if (!in_array(current_role(), $roles, true)) {
         throw new ApiException(403, 'ACCESS_DENIED', "Vous n'avez pas les droits pour cette opération");
@@ -87,7 +87,7 @@ function jwt_generate(string $username, string $role): array
     return [$header . '.' . $payload . '.' . $sig, $exp];
 }
 
-function jwt_username(string $token): ?string
+function jwt_username(string $token)
 {
     $parts = explode('.', $token);
     if (count($parts) !== 3) {
@@ -104,7 +104,7 @@ function jwt_username(string $token): ?string
     return (string) $payload['sub'];
 }
 
-function bearer_token(): ?string
+function bearer_token()
 {
     $candidates = [
         $_SERVER['HTTP_AUTHORIZATION'] ?? null,
@@ -130,7 +130,7 @@ function bearer_token(): ?string
 }
 
 /** Renseigne Auth::$user à partir du jeton (utilisateur actif uniquement). */
-function authenticate_request(): void
+function authenticate_request()
 {
     $token = bearer_token();
     if (!$token) {
@@ -160,7 +160,7 @@ function map_utilisateur(array $u): array
 }
 
 /** Garantit au moins un compte par rôle si la table est vide (équivalent AccountBootstrap). */
-function bootstrap_accounts(): void
+function bootstrap_accounts()
 {
     if ((int) DB::val('SELECT COUNT(*) FROM utilisateur') > 0) {
         return;
@@ -171,7 +171,7 @@ function bootstrap_accounts(): void
         ['magasinier', 'demo1234', 'Magasinier', 'MAGASINIER'],
         ['comptable', 'demo1234', 'Comptable', 'COMPTABLE'],
     ];
-    foreach ($defaults as [$username, $pwd, $nom, $role]) {
+    foreach ($defaults as list($username, $pwd, $nom, $role)) {
         DB::insert('utilisateur', [
             'username' => $username,
             'password_hash' => password_hash($pwd, PASSWORD_BCRYPT),
@@ -197,7 +197,7 @@ function auth_login(): array
     if (!$u || !b($u['actif']) || !password_verify($password, $u['password_hash'])) {
         throw new ApiException(401, 'UNAUTHORIZED', 'Identifiant ou mot de passe incorrect');
     }
-    [$token, $exp] = jwt_generate($u['username'], $u['role']);
+    list($token, $exp) = jwt_generate($u['username'], $u['role']);
     return [
         'token' => $token,
         'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', $exp),
@@ -210,7 +210,7 @@ function auth_me(): array
     return map_utilisateur(Auth::$user);
 }
 
-function auth_change_password(): void
+function auth_change_password()
 {
     $v = new V(request_body());
     $ancien = $v->str('ancienMotDePasse', ['required' => true]);

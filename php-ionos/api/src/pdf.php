@@ -6,7 +6,7 @@
 
 require_once __DIR__ . '/../lib/fpdf/fpdf.php';
 
-function pdf_txt(?string $s): string
+function pdf_txt($s): string
 {
     if ($s === null) {
         return '';
@@ -28,16 +28,16 @@ class GestcomPdf extends FPDF
     const MUTED = [110, 117, 130];
     const PT = 0.3528; // 1 pt en mm
 
-    public string $mentions = '';
-    public string $piedDePage = '';
+    public $mentions = '';
+    public $piedDePage = '';
 
-    public function font(float $size, string $style = '', array $color = [0, 0, 0]): void
+    public function font(float $size, string $style = '', array $color = [0, 0, 0])
     {
         $this->SetFont('Helvetica', $style, $size);
         $this->SetTextColor($color[0], $color[1], $color[2]);
     }
 
-    public function Footer(): void
+    public function Footer()
     {
         $center = $this->w / 2;
         $y = $this->h - 25.4 + 20 * self::PT;
@@ -51,7 +51,7 @@ class GestcomPdf extends FPDF
         $this->Text($this->w - $this->rMargin - $this->GetStringWidth($page), $y + 11 * self::PT, $page);
     }
 
-    private function centered(string $text, float $center, float $y): void
+    private function centered(string $text, float $center, float $y)
     {
         $t = pdf_txt($text);
         // Réduit la taille si le texte dépasse la largeur utile
@@ -126,7 +126,7 @@ class GestcomPdf extends FPDF
     /**
      * Ligne de tableau : $cells = [[texte, align]], $widths en mm. Options : fill (rgb), font [size, style, color].
      */
-    public function row(float $x, array $widths, array $cells, array $opt = []): void
+    public function row(float $x, array $widths, array $cells, array $opt = [])
     {
         $size = $opt['size'] ?? 9;
         $style = $opt['style'] ?? '';
@@ -170,7 +170,7 @@ class GestcomPdf extends FPDF
     }
 }
 
-function pdf_logo(GestcomPdf $pdf, ?string $dataUrl, float $x, float $y): float
+function pdf_logo(GestcomPdf $pdf, $dataUrl, float $x, float $y): float
 {
     if ($dataUrl === null || strpos($dataUrl, 'data:image') !== 0) {
         return 0;
@@ -348,7 +348,7 @@ function pdf_generer(array $doc, string $tiersLabel): string
     return $pdf->Output('S');
 }
 
-function docs_pdf(string $domain, string $path, int $id): void
+function docs_pdf(string $domain, string $path, int $id)
 {
     $doc = docs_get($domain, $path, $id);
     $achat = $domain === 'achats';

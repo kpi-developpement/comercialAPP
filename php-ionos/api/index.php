@@ -33,14 +33,14 @@ function api_path(): string
     return $path;
 }
 
-function send_json(int $status, $body): void
+function send_json(int $status, $body)
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
 }
 
-function send_error(int $status, string $code, string $message, array $errors = []): void
+function send_error(int $status, string $code, string $message, array $errors = [])
 {
     send_json($status, [
         'timestamp' => gmdate('Y-m-d\TH:i:s\Z'),
@@ -190,7 +190,7 @@ function routes(): array
 
 const RAW = '__raw_response__';
 
-function dispatch(): void
+function dispatch()
 {
     $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
     if ($method === 'OPTIONS') {
@@ -200,7 +200,7 @@ function dispatch(): void
     require_config();
     $path = api_path();
     $allowed = false;
-    foreach (routes() as [$m, $pattern, $roles, $handler]) {
+    foreach (routes() as list($m, $pattern, $roles, $handler)) {
         if (!preg_match('#^' . $pattern . '$#', $path, $matches)) {
             continue;
         }

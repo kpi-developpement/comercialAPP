@@ -51,7 +51,7 @@ function map_article_summary(array $a): array
 }
 
 /** Condition "famille ou une de ses sous-familles". */
-function where_famille(array &$where, array &$params, ?int $familleId, string $col = 'a.famille_id'): void
+function where_famille(array &$where, array &$params, $familleId, string $col = 'a.famille_id')
 {
     if ($familleId === null) {
         return;
@@ -130,7 +130,7 @@ function article_read_request(): array
     ];
 }
 
-function article_check_unique(array $data, ?int $id): void
+function article_check_unique(array $data, $id)
 {
     $excl = $id === null ? '' : ' AND id <> ' . (int) $id;
     if (DB::val('SELECT COUNT(*) FROM article WHERE LOWER(code) = LOWER(?)' . $excl, [$data['code']]) > 0) {
@@ -162,7 +162,7 @@ function articles_update(int $id): array
     return articles_get($id);
 }
 
-function articles_delete(int $id): void
+function articles_delete(int $id)
 {
     article_find($id);
     DB::update('article', $id, ['supprime' => 1, 'actif' => 0]);
@@ -224,7 +224,7 @@ function familles_get(int $id): array
     return map_famille(famille_find($id));
 }
 
-function famille_read_request(?int $selfId): array
+function famille_read_request($selfId): array
 {
     $v = new V(request_body());
     $code = $v->str('code', ['required' => true, 'max' => 30]);
@@ -266,7 +266,7 @@ function familles_update(int $id): array
     return familles_get($id);
 }
 
-function familles_delete(int $id): void
+function familles_delete(int $id)
 {
     famille_find($id);
     if (DB::val('SELECT COUNT(*) FROM famille WHERE parent_id = ?', [$id]) > 0) {

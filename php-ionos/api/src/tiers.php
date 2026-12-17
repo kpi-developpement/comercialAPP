@@ -117,7 +117,7 @@ function fournisseur_fields(): array
 function read_fields(V $v, array $fields): array
 {
     $data = [];
-    foreach ($fields as $api => [$col, $t, $rules]) {
+    foreach ($fields as $api => list($col, $t, $rules)) {
         switch ($t) {
             case 's':
                 $data[$col] = $v->str($api, $rules);
@@ -146,7 +146,7 @@ function read_fields(V $v, array $fields): array
 function map_with_fields(array $row, array $fields): array
 {
     $out = ['id' => (int) $row['id']];
-    foreach ($fields as $api => [$col, $t]) {
+    foreach ($fields as $api => list($col, $t)) {
         $v = $row[$col] ?? null;
         switch ($t) {
             case 'b':
@@ -226,7 +226,7 @@ function tiers_get(string $kind, int $id): array
     return $out;
 }
 
-function tiers_save(string $kind, ?int $id): array
+function tiers_save(string $kind, $id): array
 {
     $table = tiers_table($kind);
     $v = new V(request_body());
@@ -273,7 +273,7 @@ function tiers_save(string $kind, ?int $id): array
     });
 }
 
-function tiers_delete(string $kind, int $id): void
+function tiers_delete(string $kind, int $id)
 {
     tiers_find($kind, $id);
     DB::update(tiers_table($kind), $id, ['supprime' => 1, 'actif' => 0]);
@@ -314,7 +314,7 @@ function suggestions_add(int $clientId): array
         'designation' => $a['designation'], 'prix_vente_ht' => $a['prix_vente_ht']]);
 }
 
-function suggestions_remove(int $clientId, int $suggestionId): void
+function suggestions_remove(int $clientId, int $suggestionId)
 {
     $s = DB::one('SELECT id FROM client_article_suggere WHERE id = ? AND client_id = ?', [$suggestionId, $clientId]);
     if (!$s) {

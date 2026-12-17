@@ -10,9 +10,9 @@
 
 class ApiException extends Exception
 {
-    public int $status;
-    public string $errorCode;
-    public array $fieldErrors;
+    public $status;
+    public $errorCode;
+    public $fieldErrors;
 
     public function __construct(int $status, string $code, string $message, array $fieldErrors = [])
     {
@@ -46,8 +46,8 @@ function badRequest(string $message): ApiException
 
 final class DB
 {
-    private static ?PDO $pdo = null;
-    private static int $depth = 0;
+    private static $pdo = null;
+    private static $depth = 0;
 
     public static function pdo(): PDO
     {
@@ -88,7 +88,7 @@ final class DB
         return self::run($sql, $params)->fetchAll();
     }
 
-    public static function one(string $sql, array $params = []): ?array
+    public static function one(string $sql, array $params = [])
     {
         $row = self::run($sql, $params)->fetch();
         return $row === false ? null : $row;
@@ -113,7 +113,7 @@ final class DB
     }
 
     /** Met à jour une ligne par id (audit + version). */
-    public static function update(string $table, int $id, array $data): void
+    public static function update(string $table, int $id, array $data)
     {
         $data['updated_at'] = now_utc();
         $data['updated_by'] = current_username();
@@ -127,7 +127,7 @@ final class DB
         self::run($sql, $params);
     }
 
-    public static function delete(string $table, int $id): void
+    public static function delete(string $table, int $id)
     {
         self::run('DELETE FROM `' . $table . '` WHERE id = ?', [$id]);
     }
@@ -180,7 +180,7 @@ function config(string $key)
 }
 
 /** Vérifie que api/config.php existe et contient la base de données et le secret. */
-function require_config(): void
+function require_config()
 {
     if (!is_array(config('db')) || blank(config('jwt_secret'))) {
         throw new ApiException(500, 'CONFIGURATION_MANQUANTE',
@@ -213,7 +213,7 @@ function date_add_days(string $date, int $days): string
 }
 
 /** DATETIME UTC stocké -> Instant ISO-8601 ("2026-12-16T10:15:30.123Z"). */
-function iso_instant(?string $v): ?string
+function iso_instant($v)
 {
     if ($v === null || $v === '') {
         return null;
@@ -239,12 +239,12 @@ function percent($base, $pct): float
     return money(((float) $base) * ((float) $pct) / 100);
 }
 
-function n($v): ?float
+function n($v)
 {
     return $v === null ? null : (float) $v + 0.0;
 }
 
-function i($v): ?int
+function i($v)
 {
     return $v === null ? null : (int) $v;
 }
@@ -278,7 +278,7 @@ function fmt_quantite($v): string
     return $s;
 }
 
-function fmt_date(?string $d): string
+function fmt_date($d): string
 {
     if (!$d) {
         return '';
@@ -292,7 +292,7 @@ function blank($s): bool
     return $s === null || trim((string) $s) === '';
 }
 
-function trim_or_null($s): ?string
+function trim_or_null($s)
 {
     return blank($s) ? null : trim((string) $s);
 }
@@ -318,7 +318,7 @@ function request_body(): array
     return $body;
 }
 
-function q_str(string $key): ?string
+function q_str(string $key)
 {
     $v = $_GET[$key] ?? null;
     if (is_array($v)) {
@@ -327,7 +327,7 @@ function q_str(string $key): ?string
     return blank($v) ? null : trim((string) $v);
 }
 
-function q_int(string $key): ?int
+function q_int(string $key)
 {
     $v = q_str($key);
     if ($v === null) {
@@ -339,7 +339,7 @@ function q_int(string $key): ?int
     return (int) $v;
 }
 
-function q_bool(string $key): ?bool
+function q_bool(string $key)
 {
     $v = q_str($key);
     if ($v === null) {
@@ -355,7 +355,7 @@ function q_bool(string $key): ?bool
     throw badRequest("paramètre $key invalide");
 }
 
-function q_date(string $key): ?string
+function q_date(string $key)
 {
     $v = q_str($key);
     if ($v === null) {
@@ -367,7 +367,7 @@ function q_date(string $key): ?string
     return $v;
 }
 
-function q_enum(string $key, array $allowed): ?string
+function q_enum(string $key, array $allowed)
 {
     $v = q_str($key);
     if ($v === null) {
@@ -435,7 +435,7 @@ function order_by(string $sort, array $sortMap, string $default): string
 }
 
 /** Ajoute à $where une condition LIKE insensible à la casse sur plusieurs colonnes. */
-function where_like(array &$where, array &$params, ?string $term, array $columns): void
+function where_like(array &$where, array &$params, $term, array $columns)
 {
     if ($term === null || trim($term) === '') {
         return;
@@ -449,7 +449,7 @@ function where_like(array &$where, array &$params, ?string $term, array $columns
     $where[] = '(' . implode(' OR ', $or) . ')';
 }
 
-function where_eq(array &$where, array &$params, string $column, $value): void
+function where_eq(array &$where, array &$params, string $column, $value)
 {
     if ($value === null) {
         return;
@@ -458,7 +458,7 @@ function where_eq(array &$where, array &$params, string $column, $value): void
     $params[] = $value;
 }
 
-function where_between(array &$where, array &$params, string $column, ?string $from, ?string $to): void
+function where_between(array &$where, array &$params, string $column, $from, $to)
 {
     if ($from !== null) {
         $where[] = $column . ' >= ?';
@@ -481,9 +481,9 @@ function where_sql(array $where): string
 
 final class V
 {
-    private array $data;
-    private array $errors = [];
-    private string $prefix;
+    private $data;
+    private $errors = [];
+    private $prefix;
 
     public function __construct(array $data, string $prefix = '')
     {
@@ -491,7 +491,7 @@ final class V
         $this->prefix = $prefix;
     }
 
-    private function err(string $field, string $message): void
+    private function err(string $field, string $message)
     {
         $this->errors[] = ['field' => $this->prefix . $field, 'message' => $message];
     }
@@ -507,7 +507,7 @@ final class V
     }
 
     /** Chaîne : '' devient null (sauf required). Options : required, max, min, pattern, patternMessage, email. */
-    public function str(string $f, array $o = []): ?string
+    public function str(string $f, array $o = [])
     {
         $v = $this->data[$f] ?? null;
         if ($v !== null && !is_scalar($v)) {
@@ -542,7 +542,7 @@ final class V
     }
 
     /** Nombre décimal. Options : required, min, max, minExclusive, message. */
-    public function num(string $f, array $o = []): ?float
+    public function num(string $f, array $o = [])
     {
         $v = $this->data[$f] ?? null;
         if ($v === null || $v === '') {
@@ -565,7 +565,7 @@ final class V
         return $v;
     }
 
-    public function int(string $f, array $o = []): ?int
+    public function int(string $f, array $o = [])
     {
         $v = $this->num($f, $o);
         if ($v !== null && floor($v) != $v) {
@@ -574,7 +574,7 @@ final class V
         return $v === null ? null : (int) $v;
     }
 
-    public function id(string $f, array $o = []): ?int
+    public function id(string $f, array $o = [])
     {
         return $this->int($f, $o);
     }
@@ -585,7 +585,7 @@ final class V
         return $v === true || $v === 1 || $v === '1' || $v === 'true';
     }
 
-    public function date(string $f, array $o = []): ?string
+    public function date(string $f, array $o = [])
     {
         $v = $this->data[$f] ?? null;
         if ($v === null || $v === '') {
@@ -601,7 +601,7 @@ final class V
         return $v;
     }
 
-    public function enum(string $f, array $allowed, array $o = []): ?string
+    public function enum(string $f, array $allowed, array $o = [])
     {
         $v = $this->data[$f] ?? null;
         if ($v === null || $v === '') {
@@ -648,7 +648,7 @@ final class V
         return $out;
     }
 
-    public function check(): void
+    public function check()
     {
         if ($this->errors) {
             throw new ApiException(400, 'VALIDATION_ERROR', 'Données invalides', $this->errors);
@@ -662,9 +662,9 @@ final class V
 
 final class AmountInWords
 {
-    private const UNITS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf',
+    const UNITS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf',
         'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize'];
-    private const TENS = ['', 'dix', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante', 'quatre-vingt', 'quatre-vingt'];
+    const TENS = ['', 'dix', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante', 'quatre-vingt', 'quatre-vingt'];
 
     public static function toWords($amount): string
     {

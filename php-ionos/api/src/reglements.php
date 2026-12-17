@@ -90,7 +90,7 @@ function read_affectations(V $v, bool $required): array
 }
 
 /** Applique les affectations demandées à un règlement (règles : même tiers, facture validée, reste à payer). */
-function reglement_affecter(string $sens, int $reglementId, array $demandes): void
+function reglement_affecter(string $sens, int $reglementId, array $demandes)
 {
     $r = reglement_find($sens, $reglementId, true);
     $cfg = sens_cfg($sens);
@@ -171,7 +171,7 @@ function reglements_affecter(string $path, int $id): array
     });
 }
 
-function reglement_annuler_affectations(string $sens, int $id): void
+function reglement_annuler_affectations(string $sens, int $id)
 {
     $cfg = sens_cfg($sens);
     foreach (DB::all('SELECT * FROM reglement_affectation WHERE reglement_id = ?', [$id]) as $a) {
@@ -198,7 +198,7 @@ function reglements_statut(string $path, int $id): array
     });
 }
 
-function reglements_delete(string $path, int $id): void
+function reglements_delete(string $path, int $id)
 {
     $sens = sens_of($path);
     DB::tx(function () use ($sens, $id) {
@@ -235,7 +235,7 @@ function reglements_echeancier(string $path): array
     $sens = sens_of($path);
     $cfg = sens_cfg($sens);
     $avant = q_bool('enRetard') ? today() : q_date('echeanceAvant');
-    [$where, $params] = doc_filters(facture_type($cfg), [
+    list($where, $params) = doc_filters(facture_type($cfg), [
         'search' => q_str('search'), 'tiersId' => q_int('tiersId'), 'nonSoldee' => true, 'echeanceAvant' => $avant,
     ]);
     return paginate('SELECT * FROM ' . $cfg['table'] . where_sql($where), $params, doc_sort_map(),

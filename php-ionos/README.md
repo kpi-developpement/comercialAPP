@@ -1,7 +1,7 @@
 # GestCom — site PHP natif pour IONOS
 
 Gestion commerciale complète (articles, tiers, ventes, achats, stock, règlements, tableau de bord, PDF).
-PHP 8.0+ et MySQL, aucun framework, aucune installation (pas de Composer, pas de Node).
+PHP 7.0+ (7.4 / 8.x conseillé) et MySQL, aucun framework, aucune installation (pas de Composer, pas de Node).
 
 Installation en bref (détails dans **guide.pdf**) :
 

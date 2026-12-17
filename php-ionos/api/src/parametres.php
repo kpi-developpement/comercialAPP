@@ -74,7 +74,7 @@ function utilisateurs_update(int $id): array
     return utilisateurs_get($id);
 }
 
-function utilisateurs_reset_password(int $id): void
+function utilisateurs_reset_password(int $id)
 {
     $v = new V(request_body());
     $pwd = $v->str('nouveauMotDePasse', ['required' => true, 'min' => 8, 'minMessage' => '8 caractères minimum']);
@@ -116,7 +116,7 @@ function societe_fields(): array
 function map_fields(array $row, array $fields): array
 {
     $out = [];
-    foreach ($fields as $api => [$col, $t]) {
+    foreach ($fields as $api => list($col, $t)) {
         $v = $row[$col] ?? null;
         switch ($t) {
             case 'n':
@@ -279,7 +279,7 @@ function taux_update(int $id): array
     });
 }
 
-function taux_delete(int $id): void
+function taux_delete(int $id)
 {
     $t = taux_find($id);
     if (b($t['par_defaut'])) {

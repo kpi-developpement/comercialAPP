@@ -90,7 +90,7 @@ function statut_paiement(float $regle, float $ttc): string
 }
 
 /** Droit d'écriture sur un type de document (chemin d'URL). */
-function doc_require_write(array $cfg, string $path): void
+function doc_require_write(array $cfg, string $path)
 {
     if ($cfg['achat']) {
         require_roles(in_array($path, ['receptions', 'commandes'], true) ? R_LOGISTIQUE : R_VENTE_WRITE);
@@ -99,7 +99,7 @@ function doc_require_write(array $cfg, string $path): void
     }
 }
 
-function effet_stock(string $type, ?string $sourceType, bool $retour): string
+function effet_stock(string $type, $sourceType, bool $retour): string
 {
     switch ($type) {
         case 'BON_LIVRAISON':
@@ -174,7 +174,7 @@ function recap_tva(array $lignes): array
         return (float) $b <=> (float) $a;
     });
     $out = [];
-    foreach ($par as $taux => [$ht, $tva]) {
+    foreach ($par as $taux => list($ht, $tva)) {
         $out[] = ['taux' => (float) $taux, 'baseHt' => money($ht), 'montantTva' => money($tva)];
     }
     return $out;
@@ -270,7 +270,7 @@ function docs_search(string $domain, string $path): array
 {
     $cfg = doc_cfg($domain);
     $type = doc_type($cfg, $path);
-    [$where, $params] = doc_filters($type, [
+    list($where, $params) = doc_filters($type, [
         'search' => q_str('search'), 'tiersId' => q_int('tiersId'), 'depotId' => q_int('depotId'),
         'statut' => q_enum('statut', STATUTS_DOCUMENT), 'statutPaiement' => q_enum('statutPaiement', STATUTS_PAIEMENT),
         'dateDebut' => q_date('dateDebut'), 'dateFin' => q_date('dateFin'), 'nonSoldee' => q_bool('nonSoldee'),
@@ -292,7 +292,7 @@ function docs_get(string $domain, string $path, int $id): array
 // Tiers autorisé
 // ---------------------------------------------------------------------------------------------------------------------
 
-function adresse_complete(array $t): ?string
+function adresse_complete(array $t)
 {
     $ville = $t['ville'] ?? null;
     $adresse = $t['adresse'] ?? null;
@@ -325,7 +325,7 @@ function doc_tiers_actif(array $cfg, int $tiersId, string $type): array
 // Lignes et totaux
 // ---------------------------------------------------------------------------------------------------------------------
 
-function calculer_ligne(array &$l): void
+function calculer_ligne(array &$l)
 {
     $brut = money((float) $l['quantite'] * (float) $l['prix_unitaire_ht']);
     $remise = percent($brut, $l['remise_pct']);
@@ -453,7 +453,7 @@ function doc_read_request(array $cfg, string $type): array
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** Consomme sur les lignes sources les quantités des lignes liées ; renvoie la valeur de "sources". */
-function liens_consommer(array $cfg, string $cibleType, int $cibleTiersId, array &$lignes): ?string
+function liens_consommer(array $cfg, string $cibleType, int $cibleTiersId, array &$lignes)
 {
     $touches = [];
     foreach ($lignes as &$l) {
@@ -493,7 +493,7 @@ function liens_consommer(array $cfg, string $cibleType, int $cibleTiersId, array
 }
 
 /** Rend aux lignes sources les quantités consommées par un brouillon (modifié ou supprimé). */
-function liens_liberer(array $cfg, array $lignesExistantes): void
+function liens_liberer(array $cfg, array $lignesExistantes)
 {
     $touches = [];
     foreach ($lignesExistantes as $l) {
@@ -513,7 +513,7 @@ function liens_liberer(array $cfg, array $lignesExistantes): void
     }
 }
 
-function liens_rafraichir_statut(array $cfg, int $docId): void
+function liens_rafraichir_statut(array $cfg, int $docId)
 {
     $d = DB::one('SELECT id, statut FROM ' . $cfg['table'] . ' WHERE id = ?', [$docId]);
     if (!$d || !in_array($d['statut'], STATUTS_VALIDES, true)) {
@@ -536,7 +536,7 @@ function liens_rafraichir_statut(array $cfg, int $docId): void
     }
 }
 
-function doc_inserer_lignes(array $cfg, int $docId, array $lignes): void
+function doc_inserer_lignes(array $cfg, int $docId, array $lignes)
 {
     foreach ($lignes as $l) {
         $l['document_id'] = $docId;
@@ -554,7 +554,7 @@ function docs_create(string $domain, string $path): array
     $type = doc_type($cfg, $path);
     doc_require_write($cfg, $path);
     return DB::tx(function () use ($cfg, $type) {
-        [$header, $lignes] = doc_read_request($cfg, $type);
+        list($header, $lignes) = doc_read_request($cfg, $type);
         $header['sources'] = liens_consommer($cfg, $type, $header['tiers_id'], $lignes);
         $header += ['type' => $type, 'statut' => 'BROUILLON', 'montant_regle' => 0];
         $id = DB::insert($cfg['table'], $header);
@@ -572,7 +572,7 @@ function docs_update(string $domain, string $path, int $id): array
     return DB::tx(function () use ($cfg, $type, $id) {
         doc_find_brouillon($cfg, $type, $id);
         liens_liberer($cfg, doc_lignes($cfg, $id));
-        [$header, $lignes] = doc_read_request($cfg, $type);
+        list($header, $lignes) = doc_read_request($cfg, $type);
         $header['sources'] = liens_consommer($cfg, $type, $header['tiers_id'], $lignes);
         DB::update($cfg['table'], $id, $header);
         DB::run('DELETE FROM ' . $cfg['ltable'] . ' WHERE document_id = ?', [$id]);
@@ -581,7 +581,7 @@ function docs_update(string $domain, string $path, int $id): array
     });
 }
 
-function docs_delete(string $domain, string $path, int $id): void
+function docs_delete(string $domain, string $path, int $id)
 {
     $cfg = doc_cfg($domain);
     $type = doc_type($cfg, $path);
@@ -718,7 +718,7 @@ function docs_annuler(string $domain, string $path, int $id): array
 // Transformation et regroupement
 // ---------------------------------------------------------------------------------------------------------------------
 
-function doc_nouveau_depuis(array $source, string $type, ?string $date): array
+function doc_nouveau_depuis(array $source, string $type, $date): array
 {
     return [
         'type' => $type, 'statut' => 'BROUILLON', 'date_document' => $date ?? today(),
@@ -876,7 +876,7 @@ function facture_find(array $cfg, int $id): array
     return $d;
 }
 
-function facture_appliquer_reglement(array $cfg, int $factureId, float $delta): void
+function facture_appliquer_reglement(array $cfg, int $factureId, float $delta)
 {
     $f = facture_find($cfg, $factureId);
     if (!in_array($f['statut'], STATUTS_VALIDES, true)) {
@@ -891,7 +891,7 @@ function facture_appliquer_reglement(array $cfg, int $factureId, float $delta): 
 
 function factures_non_soldees(array $cfg, int $tiersId): array
 {
-    [$where, $params] = doc_filters(facture_type($cfg), ['tiersId' => $tiersId, 'nonSoldee' => true]);
+    list($where, $params) = doc_filters(facture_type($cfg), ['tiersId' => $tiersId, 'nonSoldee' => true]);
     return array_map('map_doc_summary', DB::all('SELECT * FROM ' . $cfg['table'] . where_sql($where)
         . ' ORDER BY (date_echeance IS NULL), date_echeance, date_document, id', $params));
 }

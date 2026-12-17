@@ -39,7 +39,7 @@
 
 <div class="callout">
   <b>En bref.</b> Un site <b>PHP natif</b> (aucun framework, aucun Composer, aucun Node à installer) qui fonctionne sur
-  <b>PHP 8.0 ou plus</b> avec une base <b>MySQL</b>. Il contient toute l'application de gestion commerciale :
+  <b>PHP 7.0 ou plus</b> (testé sur 7.0, 7.4, 8.3 et 8.4) avec une base <b>MySQL</b>. Il contient toute l'application de gestion commerciale :
   articles, clients, fournisseurs, devis, commandes, livraisons, factures, avoirs, achats, stock multi-dépôts,
   inventaires, transferts, règlements, échéancier, tableau de bord et impression PDF.
   L'installation se fait en 6 étapes : créer la base, importer <code>schema.sql</code>, envoyer les fichiers,
@@ -64,7 +64,7 @@
     <div class="mono">Interface GestCom<br>(pages + JavaScript)</div></div>
   <div class="arrows mono"><div>HTTPS /api/v1/… →</div><div>← JSON / PDF</div></div>
   <div class="box"><div class="lbl">IONOS — hébergement PHP</div>
-    <div class="mono">pages : index.html, _next/ …<br>API&nbsp;&nbsp; : api/index.php (PHP 8)<br>MySQL : 25 tables (schema.sql)</div></div>
+    <div class="mono">pages : index.html, _next/ …<br>API&nbsp;&nbsp; : api/index.php (PHP 7/8)<br>MySQL : 25 tables (schema.sql)</div></div>
 </div>
 <ul>
   <li>Les pages sont des fichiers statiques ; toutes les données passent par l'API <code>/api/v1/…</code>,
@@ -92,7 +92,7 @@
 <h2>3. Prérequis IONOS</h2>
 <table>
   <tr><th>Élément</th><th>Valeur</th></tr>
-  <tr><td>PHP</td><td><b>8.0 ou plus</b> (8.2 / 8.3 conseillé). Extensions : <code>pdo_mysql</code>, <code>json</code>, <code>mbstring</code>, <code>iconv</code> (standard chez IONOS)</td></tr>
+  <tr><td>PHP</td><td><b>7.0 ou plus</b> (7.4 / 8.x conseillé). Extensions : <code>pdo_mysql</code>, <code>json</code>, <code>mbstring</code>, <code>iconv</code> (standard chez IONOS)</td></tr>
   <tr><td>Base de données</td><td>MySQL 8 (proposé par IONOS) ou MariaDB 10.3+, <code>utf8mb4</code></td></tr>
   <tr><td>Serveur web</td><td>Apache (standard IONOS) — les fichiers <code>.htaccess</code> doivent être pris en compte</td></tr>
   <tr><td>Adresse</td><td>Un <b>domaine ou sous-domaine dédié</b> (ex. <code>gestion.mondomaine.ma</code>) pointant sur le dossier du site</td></tr>
@@ -161,12 +161,12 @@ que les tables encore vides.</p>
   <li>L'application doit être à la <b>racine</b> de ce domaine : <code>https://gestion.mondomaine.ma/</code> et non
     <code>https://mondomaine.ma/gestcom/</code>. Un sous-domaine dédié est la solution la plus simple.</li>
   <li>Activer le <b>certificat SSL</b> sur ce domaine. Le site redirige automatiquement http → https.</li>
-  <li>IONOS → <b>Hébergement</b> → <b>Réglages PHP</b> : choisir la version 8.x la plus récente proposée.</li>
+  <li>IONOS → <b>Hébergement</b> → <b>Réglages PHP</b> : choisir une version 7.0 ou plus (la plus récente proposée est conseillée).</li>
 </ul>
 
 <h3>4.6 Vérifier</h3>
 <p>Ouvrir <code>https://gestion.mondomaine.ma/up.php</code>. Résultat attendu :</p>
-<pre><span class="ok">[OK]</span>        PHP 8.x.x
+<pre><span class="ok">[OK]</span>        PHP 7.x / 8.x
 <span class="ok">[OK]</span>        Extensions pdo_mysql, json, mbstring, iconv
 <span class="ok">[OK]</span>        Fichier api/config.php
 <span class="ok">[OK]</span>        Clé secrète jwt_secret

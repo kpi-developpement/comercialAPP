@@ -40,7 +40,7 @@ function pump_calculer(float $stockTotal, float $ancienPump, float $qteEntree, f
  * $op : articleId, depotId, quantite (>0), coutUnitaire (?float), type, recalculerPump, referenceType,
  *       referenceId, referenceNumero, libelle
  */
-function stock_entree(array $op): void
+function stock_entree(array $op)
 {
     $a = article_info($op['articleId']);
     if ($a['type'] !== 'STOCKE' || $op['quantite'] <= 0) {
@@ -59,7 +59,7 @@ function stock_entree(array $op): void
     stock_journaliser($op, $op['quantite'], $cout, $apres, $pump);
 }
 
-function stock_sortie(array $op): void
+function stock_sortie(array $op)
 {
     $a = article_info($op['articleId']);
     if ($a['type'] !== 'STOCKE' || $op['quantite'] <= 0) {
@@ -75,7 +75,7 @@ function stock_sortie(array $op): void
     stock_journaliser($op, -$op['quantite'], (float) $a['pump'], $apres, (float) $a['pump']);
 }
 
-function stock_ajuster(array $op, float $ecart): void
+function stock_ajuster(array $op, float $ecart)
 {
     $a = article_info($op['articleId']);
     if ($a['type'] !== 'STOCKE' || $ecart == 0) {
@@ -87,7 +87,7 @@ function stock_ajuster(array $op, float $ecart): void
     stock_journaliser($op, $ecart, (float) $a['pump'], $apres, (float) $a['pump']);
 }
 
-function stock_journaliser(array $op, float $qteSignee, float $cout, float $stockApres, float $pumpApres): void
+function stock_journaliser(array $op, float $qteSignee, float $cout, float $stockApres, float $pumpApres)
 {
     $defaults = [
         'ENTREE_ACHAT' => 'Entrée achat', 'SORTIE_VENTE' => 'Sortie vente', 'RETOUR_CLIENT' => 'Retour client',
@@ -111,7 +111,7 @@ function stock_journaliser(array $op, float $qteSignee, float $cout, float $stoc
 }
 
 /** @param array $besoins articleId => quantité demandée */
-function stock_verifier_disponibilite(int $depotId, array $besoins): void
+function stock_verifier_disponibilite(int $depotId, array $besoins)
 {
     if (!$besoins || stock_negatif_autorise()) {
         return;
@@ -200,7 +200,7 @@ function depots_get(int $id): array
     return map_depot(depot_find($id));
 }
 
-function depots_save(?int $id): array
+function depots_save($id): array
 {
     $v = new V(request_body());
     $code = $v->str('code', ['required' => true, 'max' => 20]);
@@ -229,7 +229,7 @@ function depots_save(?int $id): array
     });
 }
 
-function depots_delete(int $id): void
+function depots_delete(int $id)
 {
     depot_find($id);
     DB::delete('depot', $id);
@@ -240,7 +240,7 @@ function depots_delete(int $id): void
 // État du stock, alertes, valorisation, stock par dépôt, mouvements
 // ---------------------------------------------------------------------------------------------------------------------
 
-function stock_etat(?bool $forceSousMinimum = null): array
+function stock_etat($forceSousMinimum = null): array
 {
     $depotId = $forceSousMinimum ? null : q_int('depotId');
     $familleId = $forceSousMinimum ? null : q_int('familleId');
@@ -359,7 +359,7 @@ function stock_mouvements(): array
 // Inventaires
 // ---------------------------------------------------------------------------------------------------------------------
 
-function operation_filters(array &$where, array &$params, string $dateCol, bool $transfert): void
+function operation_filters(array &$where, array &$params, string $dateCol, bool $transfert)
 {
     where_like($where, $params, q_str('search'), ['o.numero', 'o.notes']);
     $depotId = q_int('depotId');
@@ -510,7 +510,7 @@ function inventaires_valider(int $id): array
     });
 }
 
-function inventaires_delete(int $id): void
+function inventaires_delete(int $id)
 {
     inventaire_find_brouillon($id);
     DB::delete('inventaire', $id);
@@ -521,7 +521,7 @@ function inventaires_delete(int $id): void
 // Transferts
 // ---------------------------------------------------------------------------------------------------------------------
 
-function map_transfert(array $t, array $depots, ?array $lignes = null): array
+function map_transfert(array $t, array $depots, $lignes = null): array
 {
     if ($lignes === null) {
         $lignes = DB::all('SELECT * FROM transfert_ligne WHERE transfert_id = ? ORDER BY id', [(int) $t['id']]);
@@ -575,7 +575,7 @@ function transferts_get(int $id): array
     return map_transfert(transfert_find($id), depot_libelles());
 }
 
-function transferts_save(?int $id): array
+function transferts_save($id): array
 {
     $v = new V(request_body());
     $src = $v->id('depotSourceId', ['required' => true]);
@@ -652,7 +652,7 @@ function transferts_valider(int $id): array
     });
 }
 
-function transferts_delete(int $id): void
+function transferts_delete(int $id)
 {
     transfert_find_brouillon($id);
     DB::delete('transfert', $id);
