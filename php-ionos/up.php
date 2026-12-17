@@ -105,7 +105,7 @@ $e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); 
 <?php foreach ($lignes as list($statut, $libelle, $detail)): ?>
     <li><span class="s <?= $statut ?>">[<?= $statut ?>]</span><span><?= $e($libelle) ?></span><?php if ($statut !== 'OK' && $detail !== ''): ?><small><?= $e($detail) ?></small><?php endif ?></li>
 <?php endforeach ?>
-    <li id="api"><span class="s ATTENTE">[…]</span><span>API /api/v1/health (réécriture d'URL .htaccess)</span></li>
+    <li id="api"><span class="s ATTENTE">[…]</span><span>API (api/index.php)</span></li>
   </ul>
   <div class="bilan <?= $erreurs ? 'ko' : 'ok' ?>">
     <?= $erreurs ? $erreurs . ' point(s) à corriger avant d\'utiliser l\'application.' : 'Installation prête : ouvrez la page d\'accueil et connectez-vous.' ?>
@@ -118,9 +118,9 @@ $e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); 
       s.className = 's ' + (ok ? 'OK' : 'ERREUR'); s.textContent = ok ? '[OK]' : '[ERREUR]';
       if (!ok) { var m = document.createElement('small'); m.textContent = detail; li.appendChild(m); }
     }
-    fetch('api/v1/health', { cache: 'no-store' }).then(function (r) {
+    fetch('api/index.php/api/v1/health', { cache: 'no-store' }).then(function (r) {
       return r.json().then(function (j) { res(r.ok && j.status === 'UP', j.message || ('réponse HTTP ' + r.status)); });
-    }).catch(function () { res(false, 'pas de réponse JSON : le fichier .htaccess de la racine n\'a pas été envoyé ou mod_rewrite est inactif'); });
+    }).catch(function () { res(false, 'pas de réponse JSON : vérifier que le dossier api/ a bien été envoyé'); });
   })();
 </script>
 </body>

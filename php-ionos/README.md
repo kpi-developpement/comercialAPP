@@ -12,5 +12,5 @@ Installation en bref (détails dans **guide.pdf**) :
 5. Ouvrir `https://votre-domaine/up.php` : toutes les lignes doivent être `[OK]`.
 6. Se connecter avec `admin` / `admin123` et changer les mots de passe.
 
-Contenu : `index.html`, `_next/` et dossiers de pages = interface ; `api/` = API PHP (`/api/v1/...`) ;
+Contenu : `index.html`, `_next/` et dossiers de pages = interface ; `api/` = API PHP (`api/index.php/api/v1/...`) ;
 `database/` = scripts SQL (`demo.sql` facultatif) ; `up.php` = vérification de l'installation.

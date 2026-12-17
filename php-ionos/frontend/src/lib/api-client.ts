@@ -7,7 +7,11 @@ import { clearSession, getToken } from "./auth";
 /** Même domaine par défaut : l'API PHP est servie sous /api/v1 à côté du site. */
 /** Dossier du site (basePath Next), ex. "/ges" ; vide si le site est à la racine du domaine. */
 export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? BASE_PATH).replace(/\/$/, "");
+/**
+ * Les appels passent par api/index.php/api/v1/... (PATH_INFO) : aucune réécriture d'URL n'est
+ * nécessaire, ce qui évite les soucis de mod_rewrite chez certains hébergeurs (IONOS).
+ */
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? `${BASE_PATH}/api/index.php`).replace(/\/$/, "");
 
 export interface ApiFieldError {
   field: string;

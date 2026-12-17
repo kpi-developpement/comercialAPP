@@ -62,13 +62,13 @@
 <div class="diag">
   <div class="box"><div class="lbl">Navigateur (PC, tablette)</div>
     <div class="mono">Interface GestCom<br>(pages + JavaScript)</div></div>
-  <div class="arrows mono"><div>HTTPS /api/v1/… →</div><div>← JSON / PDF</div></div>
+  <div class="arrows mono"><div>HTTPS api/index.php/… →</div><div>← JSON / PDF</div></div>
   <div class="box"><div class="lbl">IONOS — hébergement PHP</div>
     <div class="mono">pages : index.html, _next/ …<br>API&nbsp;&nbsp; : api/index.php (PHP 7/8)<br>MySQL : 25 tables (schema.sql)</div></div>
 </div>
 <ul>
-  <li>Les pages sont des fichiers statiques ; toutes les données passent par l'API <code>/api/v1/…</code>,
-    traitée par <code>api/index.php</code> grâce au fichier <code>.htaccess</code> de la racine.</li>
+  <li>Les pages sont des fichiers statiques ; toutes les données passent par l'API
+    <code>api/index.php/api/v1/…</code>, sans réécriture d'URL particulière.</li>
   <li>Chaque utilisateur se connecte avec son identifiant ; la session est un jeton signé (HMAC-SHA256)
     valable 12 heures. Les droits dépendent du rôle : <b>Administrateur</b>, <b>Commercial</b>, <b>Magasinier</b>, <b>Comptable</b>.</li>
   <li>Les calculs (totaux HT/TVA/TTC, stock, prix moyen pondéré, soldes, numérotation) sont faits côté serveur,
@@ -179,7 +179,7 @@ dans le dossier du webspace qui correspond à cette adresse. On doit y trouver d
 <span class="at">[ATTENTION]</span> Mot de passe du compte admin changé       (passe en [OK] après la section 5)
 <span class="ok">[OK]</span>        Dossier temporaire PHP accessible en écriture
 <span class="ok">[OK]</span>        HTTPS
-<span class="ok">[OK]</span>        API /api/v1/health (réécriture d'URL .htaccess)</pre>
+<span class="ok">[OK]</span>        API (api/index.php)</pre>
 <p>Chaque ligne en erreur indique quoi corriger. <b>Contrôle de sécurité</b> : <code>https://…__BASE__/api/config.php</code> et
 <code>https://…__BASE__/database/schema.sql</code> doivent répondre <b>403 Forbidden</b>.</p>
 
@@ -234,7 +234,7 @@ dans le dossier du webspace qui correspond à cette adresse. On doit y trouver d
   <tr><th>Symptôme</th><th>Cause probable / solution</th></tr>
   <tr><td>« Configuration manquante »</td><td><code>api/config.php</code> absent ou <code>jwt_secret</code> non remplacé (étape 4.4)</td></tr>
   <tr><td><code>up.php</code> : erreur base de données</td><td>Identifiants MySQL faux (étape 4.1), ou <code>schema.sql</code> pas importé (étape 4.2)</td></tr>
-  <tr><td><code>up.php</code> : erreur API / page 404 IONOS sur <code>/api/v1/health</code></td><td>Le fichier <code>.htaccess</code> de la racine n'a pas été envoyé (fichier caché, étape 4.3)</td></tr>
+  <tr><td><code>up.php</code> : erreur sur la ligne API</td><td>Dossier <code>api/</code> incomplet (étape 4.3) ; lire le message affiché sous la ligne</td></tr>
   <tr><td>Page blanche ou sans mise en forme</td><td>Dossier <code>_next/</code> incomplet, ou site servi à une autre adresse que <code>https://votre-domaine__BASE__/</code> (étape 4.3)</td></tr>
   <tr><td>« Identifiant ou mot de passe incorrect »</td><td>Compte désactivé ou mot de passe changé ; un administrateur peut le réinitialiser</td></tr>
   <tr><td>« Une erreur inattendue est survenue »</td><td>Mettre <code>'debug' => true</code> dans <code>api/config.php</code>, refaire l'action pour lire le détail, puis remettre <code>false</code></td></tr>

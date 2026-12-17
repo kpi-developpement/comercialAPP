@@ -2,6 +2,8 @@
 Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Dossier de l'API dans l'URL (indispensable chez IONOS), rempli par build-zip.sh
+    RewriteBase __BASE__/api/
     # Transmet l'en-tête Authorization à PHP (souvent supprimé en CGI/FastCGI)
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

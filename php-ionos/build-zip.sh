@@ -28,6 +28,7 @@ sed "s#__BASE__#${BASE_PATH}#g" "$HERE/htaccess-racine.txt" > "$SITE/.htaccess"
 cp "$HERE/up.php" "$HERE/README.md" "$SITE/"
 cp -a "$HERE/api" "$SITE/api"
 rm -f "$SITE/api/config.php" "$SITE/api/.gitignore"
+sed -i "s#__BASE__#${BASE_PATH}#g" "$SITE/api/.htaccess"
 cp -a "$HERE/database" "$SITE/database"
 find "$SITE" -name '.DS_Store' -delete
 
