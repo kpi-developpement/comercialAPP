@@ -118,7 +118,7 @@ $e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); 
       s.className = 's ' + (ok ? 'OK' : 'ERREUR'); s.textContent = ok ? '[OK]' : '[ERREUR]';
       if (!ok) { var m = document.createElement('small'); m.textContent = detail; li.appendChild(m); }
     }
-    fetch('/api/v1/health', { cache: 'no-store' }).then(function (r) {
+    fetch('api/v1/health', { cache: 'no-store' }).then(function (r) {
       return r.json().then(function (j) { res(r.ok && j.status === 'UP', j.message || ('réponse HTTP ' + r.status)); });
     }).catch(function () { res(false, 'pas de réponse JSON : le fichier .htaccess de la racine n\'a pas été envoyé ou mod_rewrite est inactif'); });
   })();

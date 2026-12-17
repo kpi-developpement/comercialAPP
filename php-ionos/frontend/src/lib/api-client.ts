@@ -5,7 +5,9 @@
 import { clearSession, getToken } from "./auth";
 
 /** Même domaine par défaut : l'API PHP est servie sous /api/v1 à côté du site. */
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+/** Dossier du site (basePath Next), ex. "/ges" ; vide si le site est à la racine du domaine. */
+export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? BASE_PATH).replace(/\/$/, "");
 
 export interface ApiFieldError {
   field: string;
@@ -78,8 +80,8 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
 
   if (response.status === 401 && !path.startsWith("/api/v1/auth/login")) {
     clearSession();
-    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-      window.location.href = "/login?expired=1";
+    if (typeof window !== "undefined" && !window.location.pathname.startsWith(`${BASE_PATH}/login`)) {
+      window.location.href = `${BASE_PATH}/login/?expired=1`;
     }
   }
   if (!response.ok) {

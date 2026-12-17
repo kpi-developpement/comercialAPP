@@ -95,7 +95,7 @@
   <tr><td>PHP</td><td><b>7.0 ou plus</b> (7.4 / 8.x conseillé). Extensions : <code>pdo_mysql</code>, <code>json</code>, <code>mbstring</code>, <code>iconv</code> (standard chez IONOS)</td></tr>
   <tr><td>Base de données</td><td>MySQL 8 (proposé par IONOS) ou MariaDB 10.3+, <code>utf8mb4</code></td></tr>
   <tr><td>Serveur web</td><td>Apache (standard IONOS) — les fichiers <code>.htaccess</code> doivent être pris en compte</td></tr>
-  <tr><td>Adresse</td><td>Un <b>domaine ou sous-domaine dédié</b> (ex. <code>gestion.mondomaine.ma</code>) pointant sur le dossier du site</td></tr>
+  <tr><td>Adresse</td><td>Le domaine et le dossier pour lesquels le paquet est préparé : <code>https://votre-domaine__BASE__/</code></td></tr>
   <tr><td>HTTPS</td><td><b>Obligatoire</b> : certificat SSL IONOS activé sur ce domaine</td></tr>
   <tr><td>Accès</td><td>SFTP ou gestionnaire de fichiers IONOS (SSH non nécessaire)</td></tr>
 </table>
@@ -123,8 +123,14 @@ Pour un démarrage réel, ne pas l'importer.</p>
 que les tables encore vides.</p>
 
 <h3>4.3 Envoyer les fichiers</h3>
-<p>Dézipper <code>gestcom-php.zip</code> sur un PC, puis envoyer <b>tout le contenu</b> par SFTP dans un dossier, par exemple
-<code>/gestcom</code>. On doit y trouver directement <code>index.html</code>, <code>up.php</code>, <code>_next/</code>, <code>api/</code>, <code>database/</code>…</p>
+<p>Ce paquet est préparé pour l'adresse <code>https://votre-domaine__BASE__/</code>
+(dossier d'URL <code>__BASE__/</code>). Dézipper <code>gestcom-php.zip</code> sur un PC, puis envoyer <b>tout le contenu</b> par SFTP
+dans le dossier du webspace qui correspond à cette adresse. On doit y trouver directement <code>index.html</code>,
+<code>up.php</code>, <code>_next/</code>, <code>api/</code>, <code>database/</code>…</p>
+<div class="callout warn">
+  <b>Le dossier compte.</b> Les pages chargent leurs fichiers depuis <code>__BASE__/_next/…</code> : si le site est servi à une autre
+  adresse (autre dossier, ou racine du domaine), la page reste blanche. Pour une autre adresse, demander un paquet préparé pour ce dossier.
+</div>
 <div class="callout warn">
   <b>Fichiers cachés.</b> Les fichiers <code>.htaccess</code> (racine, <code>api/</code>, <code>api/src/</code>, <code>api/lib/</code>, <code>database/</code>)
   font fonctionner l'API et protègent la configuration. Activer l'affichage des fichiers cachés dans le client SFTP
@@ -154,18 +160,15 @@ que les tables encore vides.</p>
   <code>api/config.php</code> n'est jamais servi au public (protégé par <code>.htaccess</code>).
 </div>
 
-<h3>4.5 Brancher le domaine</h3>
+<h3>4.5 Domaine, HTTPS et PHP</h3>
 <ul>
-  <li>IONOS → <b>Domaines &amp; SSL</b> → le domaine ou sous-domaine (ex. <code>gestion.mondomaine.ma</code>) →
-    <b>Utilisation / Destination</b> : <b>Webspace</b>, dossier <code>/gestcom</code>.</li>
-  <li>L'application doit être à la <b>racine</b> de ce domaine : <code>https://gestion.mondomaine.ma/</code> et non
-    <code>https://mondomaine.ma/gestcom/</code>. Un sous-domaine dédié est la solution la plus simple.</li>
+  <li>Vérifier que <code>https://votre-domaine__BASE__/</code> correspond bien au dossier de l'étape 4.3
+    (IONOS → <b>Domaines &amp; SSL</b> → le domaine → <b>Utilisation / Destination</b> : <b>Webspace</b>).</li>
   <li>Activer le <b>certificat SSL</b> sur ce domaine. Le site redirige automatiquement http → https.</li>
   <li>IONOS → <b>Hébergement</b> → <b>Réglages PHP</b> : choisir une version 7.0 ou plus (la plus récente proposée est conseillée).</li>
 </ul>
-
 <h3>4.6 Vérifier</h3>
-<p>Ouvrir <code>https://gestion.mondomaine.ma/up.php</code>. Résultat attendu :</p>
+<p>Ouvrir <code>https://votre-domaine__BASE__/up.php</code>. Résultat attendu :</p>
 <pre><span class="ok">[OK]</span>        PHP 7.x / 8.x
 <span class="ok">[OK]</span>        Extensions pdo_mysql, json, mbstring, iconv
 <span class="ok">[OK]</span>        Fichier api/config.php
@@ -177,11 +180,11 @@ que les tables encore vides.</p>
 <span class="ok">[OK]</span>        Dossier temporaire PHP accessible en écriture
 <span class="ok">[OK]</span>        HTTPS
 <span class="ok">[OK]</span>        API /api/v1/health (réécriture d'URL .htaccess)</pre>
-<p>Chaque ligne en erreur indique quoi corriger. <b>Contrôle de sécurité</b> : <code>https://…/api/config.php</code> et
-<code>https://…/database/schema.sql</code> doivent répondre <b>403 Forbidden</b>.</p>
+<p>Chaque ligne en erreur indique quoi corriger. <b>Contrôle de sécurité</b> : <code>https://…__BASE__/api/config.php</code> et
+<code>https://…__BASE__/database/schema.sql</code> doivent répondre <b>403 Forbidden</b>.</p>
 
 <h2>5. Première connexion</h2>
-<p>Ouvrir <code>https://gestion.mondomaine.ma/</code> : l'écran de connexion s'affiche. Comptes créés par <code>schema.sql</code> :</p>
+<p>Ouvrir <code>https://votre-domaine__BASE__/</code> : l'écran de connexion s'affiche. Comptes créés par <code>schema.sql</code> :</p>
 <table>
   <tr><th>Identifiant</th><th>Mot de passe initial</th><th>Rôle — accès</th></tr>
   <tr><td><code>admin</code></td><td><code>admin123</code></td><td>Administrateur — tout, dont utilisateurs et paramètres</td></tr>
@@ -232,7 +235,7 @@ que les tables encore vides.</p>
   <tr><td>« Configuration manquante »</td><td><code>api/config.php</code> absent ou <code>jwt_secret</code> non remplacé (étape 4.4)</td></tr>
   <tr><td><code>up.php</code> : erreur base de données</td><td>Identifiants MySQL faux (étape 4.1), ou <code>schema.sql</code> pas importé (étape 4.2)</td></tr>
   <tr><td><code>up.php</code> : erreur API / page 404 IONOS sur <code>/api/v1/health</code></td><td>Le fichier <code>.htaccess</code> de la racine n'a pas été envoyé (fichier caché, étape 4.3)</td></tr>
-  <tr><td>Page blanche ou sans mise en forme</td><td>Dossier <code>_next/</code> incomplet, ou site placé dans un sous-dossier au lieu de la racine du domaine (étape 4.5)</td></tr>
+  <tr><td>Page blanche ou sans mise en forme</td><td>Dossier <code>_next/</code> incomplet, ou site servi à une autre adresse que <code>https://votre-domaine__BASE__/</code> (étape 4.3)</td></tr>
   <tr><td>« Identifiant ou mot de passe incorrect »</td><td>Compte désactivé ou mot de passe changé ; un administrateur peut le réinitialiser</td></tr>
   <tr><td>« Une erreur inattendue est survenue »</td><td>Mettre <code>'debug' => true</code> dans <code>api/config.php</code>, refaire l'action pour lire le détail, puis remettre <code>false</code></td></tr>
 </table>
